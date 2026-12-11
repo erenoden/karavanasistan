@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kamp & Yol Asistanı | Karavan Kontrol Listesi</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #ccfbf1;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-light: rgba(20, 184, 166, 0.16);
+      --danger: #f87171;
+      --danger-light: rgba(248, 113, 113, 0.16);
+      --warning: #fbbf24;
+      --warning-light: rgba(251, 191, 36, 0.16);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.25s, color 0.25s;
+      padding-bottom: 90px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .progress-wrap {
+      max-width: 760px;
+      margin: 12px auto 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #10b981);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 180px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .category-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .category-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface);
+      border-bottom: 1px solid transparent;
+    }
+
+    .category-card.open .category-header {
+      border-bottom-color: var(--border);
+    }
+
+    .category-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .category-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge.done {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: transparent;
+    }
+
+    .badge.critical {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
+    .category-body {
+      display: none;
+      padding: 8px 12px 12px;
+    }
+
+    .category-card.open .category-body {
+      display: block;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 8px;
+      border-radius: 10px;
+      transition: background 0.12s;
+    }
+
+    .item-row:hover {
+      background: var(--surface-alt);
+    }
+
+    .item-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .item-checkbox {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-row.checked .item-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+
+    .del-btn:hover {
+      opacity: 1;
+      color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    .add-item-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .add-item-input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .add-item-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .new-cat-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .modal textarea {
+      width: 100%;
+      height: 130px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .brand p { display: none; }
+      .btn-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🚐</div>
+        <div>
+          <h1>Kamp & Yol Asistanı</h1>
+          <p>Karavan ve Yolculuk Kontrol Listesi</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" title="Gece / Gündüz Modu">🌙 <span class="btn-text">Gece</span></button>
+        <button class="icon-btn" id="backupBtn" title="Yedekle / Geri Yükle">💾 <span class="btn-text">Yedek</span></button>
+        <button class="icon-btn" id="resetBtn" title="Yeni Yolculuk İçin İşaretleri Sıfırla">🔄 <span class="btn-text">Sıfırla</span></button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progressText">Hazırlık Durumu: %0</span>
+        <span id="countText">0 / 0 Tamamlandı</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <button class="filter-pill active" data-filter="all">Tümü</button>
+      <button class="filter-pill" data-filter="pending">Eksikler</button>
+      <button class="filter-pill" data-filter="done">Tamamlananlar</button>
+      <input type="search" class="search-box" id="searchInput" placeholder="Liste içinde ara..." />
+    </div>
+
+    <div id="categoriesContainer"></div>
+
+    <form class="new-cat-box" id="newCatForm">
+      <input type="text" class="add-item-input" id="newCatIcon" value="🎒" style="max-width: 54px; text-align: center;" aria-label="Kategori İkonu" />
+      <input type="text" class="add-item-input" id="newCatTitle" placeholder="Yeni kategori adı (ör. Bisiklet / Deniz Ekipmanları)..." required />
+      <button type="submit" class="btn-primary">+ Kategori Ekle</button>
+    </form>
+  </main>
+
+  <!-- Yedekleme Modalı -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal">
+      <h2>💾 Liste Yedekleme & Aktarım</h2>
+      <p>Listenizi başka bir telefona aktarmak veya yedeklemek için aşağıdaki kodu kopyalayın; geri yüklemek için mevcut yedek kodunu yapıştırın.</p>
+      <textarea id="backupData"></textarea>
+      <div class="modal-actions">
+        <button class="icon-btn" id="copyBackupBtn">📋 Kopyala</button>
+        <button class="icon-btn" id="restoreBackupBtn">📥 Yedeği Yükle</button>
+        <button class="icon-btn" id="restoreDefaultBtn" style="color: var(--danger);">⚠️ Fabrika Listesine Dön</button>
+        <button class="btn-primary" id="closeModalBtn">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "karavan_yol_asistani_v1";
+    const THEME_KEY = "karavan_yol_asistani_theme";
+
+    const DEFAULT_DATA = [
+      {
+        id: "cat-safety",
+        icon: "🚨",
+        title: "Yola Çıkış Öncesi Güvenlik (Kritik)",
+        critical: true,
+        open: true,
+        items: [
+          { id: "s1", text: "LPG / Mutfak tüpü vanaları sıkıca kapatıldı", done: false },
+          { id: "s2", text: "Tavan hekileri ve yan karavan camları kilitlendi", done: false },
+          { id: "s3", text: "Elektrikli / Manuel giriş basamağı içeri toplandı", done: false },
+          { id: "s4", text: "Otomatik uydu anteni kapalı (park) konumuna indirildi", done: false },
+          { id: "s5", text: "Buzdolabı kapı mandalı ve mutfak çekmeceleri kilitlendi", done: false },
+          { id: "s6", text: "Dış 220V elektrik kablosu ve su dolum hortumu söküldü", done: false },
+          { id: "s7", text: "Tekerlek takozları toplandı, el freni ve lastik basınçları kontrol edildi", done: false }
+        ]
+      },
+      {
+        id: "cat-tech",
+        icon: "🔋",
+        title: "Karavan & Teknik Sistemler",
+        critical: false,
+        open: true,
+        items: [
+          { id: "t1", text: "Yaşam aküleri (Jel/Lityum) voltaj ve doluluk kontrolü", done: false },
+          { id: "t2", text: "Temiz su deposu dolduruldu, gri/siyah su depoları boşaltıldı", done: false },
+          { id: "t3", text: "Webasto / Ortam ısıtıcı yakıt ve çalışma testi yapıldı", done: false },
+          { id: "t4", text: "25m dış mekan uzatma kablosu ve CEE kamp dönüştürücü fişler", done: false },
+          { id: "t5", text: "Su dolum hortumu, musluk adaptörleri ve seviye takozları", done: false },
+          { id: "t6", text: "Avadanlık, kriko, takviye kablosu ve yedek sigortalar", done: false }
+        ]
+      },
+      {
+        id: "cat-kitchen",
+        icon: "🍳",
+        title: "Mutfak & Erzak",
+        critical: false,
+        open: false,
+        items: [
+          { id: "k1", text: "İçme suyu damacana / şişeleri", done: false },
+          { id: "k2", text: "Çay, kahve, temel baharatlar, zeytinyağı ve kahvaltılıklar", done: false },
+          { id: "k3", text: "Ocak çakmağı, bulaşık deterjanı, sünger ve kağıt havlu", done: false },
+          { id: "k4", text: "Çöp poşetleri ve saklama kapları", done: false }
+        ]
+      },
+      {
+        id: "cat-camp",
+        icon: "⛺",
+        title: "Kamp Alanı & Dış Mekan Konforu",
+        critical: false,
+        open: false,
+        items: [
+          { id: "c1", text: "Katlanır kamp sandalyeleri ve kamp masası", done: false },
+          { id: "c2", text: "Tente kolu ve rüzgar sabitleme kazıkları / ipleri", done: false },
+          { id: "c3", text: "Kafa lambası, şarjlı kamp feneri ve dış ortam aydınlatması", done: false },
+          { id: "c4", text: "Sinek kovucu sprey / tablet ve dış mekan paspası", done: false }
+        ]
+      },
+      {
+        id: "cat-docs",
+        icon: "🪪",
+        title: "Evraklar, Elektronik & Sağlık",
+        critical: false,
+        open: false,
+        items: [
+          { id: "d1", text: "Ehliyet, ruhsat, trafik sigortası / kasko ve kimlikler", done: false },
+          { id: "d2", text: "İlk yardım çantası, düzenli ilaçlar, ağrı kesici ve güneş kremi", done: false },
+          { id: "d3", text: "Telefon, kamera, powerbank ve 12V/220V şarj kabloları", done: false },
+          { id: "d4", text: "Modem / taşınabilir internet ve çevrimdışı haritalar", done: false }
+        ]
+      }
+    ];
+
+    let state = loadState();
+    let currentFilter = "all";
+    let searchQuery = "";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateProgress();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function updateProgress() {
+      let total = 0;
+      let done = 0;
+      state.forEach(cat => {
+        cat.items.forEach(item => {
+          total++;
+          if (item.done) done++;
+        });
+      });
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById("progressText").textContent =
+        pct === 100 ? "🎉 Yolculuğa %100 Hazırsın!" : `Hazırlık Durumu: %${pct}`;
+      document.getElementById("countText").textContent = `${done} / ${total} Tamamlandı`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function render() {
+      const container = document.getElementById("categoriesContainer");
+      container.innerHTML = "";
+
+      state.forEach((cat, catIdx) => {
+        const filteredItems = cat.items.filter(item => {
+          const matchesFilter =
+            currentFilter === "all" ||
+            (currentFilter === "done" && item.done) ||
+            (currentFilter === "pending" && !item.done);
+          const matchesSearch = item.text.toLowerCase().includes(searchQuery.toLowerCase());
+          return matchesFilter && matchesSearch;
+        });
+
+        if (searchQuery && filteredItems.length === 0) return;
+
+        const doneCount = cat.items.filter(i => i.done).length;
+        const totalCount = cat.items.length;
+        const allDone = totalCount > 0 && doneCount === totalCount;
+
+        const card = document.createElement("section");
+        card.className = `category-card ${cat.open || searchQuery ? "open" : ""}`;
+
+        const header = document.createElement("div");
+        header.className = "category-header";
+        header.innerHTML = `
+          <div class="category-title-wrap">
+            <span>${cat.icon}</span>
+            <span class="category-title">${escapeHtml(cat.title)}</span>
+            ${cat.critical ? '<span class="badge critical">Kritik</span>' : ""}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge ${allDone ? "done" : ""}">${doneCount}/${totalCount}</span>
+            <span style="color:var(--text-muted);font-size:0.8rem;">${cat.open || searchQuery ? "▲" : "▼"}</span>
+          </div>
+        `;
+        header.addEventListener("click", () => {
+          cat.open = !cat.open;
+          saveState();
+          render();
+        });
+
+        const body = document.createElement("div");
+        body.className = "category-body";
+
+        filteredItems.forEach(item => {
+          const row = document.createElement("div");
+          row.className = `item-row ${item.done ? "checked" : ""}`;
+          row.innerHTML = `
+            <label class="item-label">
+              <input type="checkbox" class="item-checkbox" ${item.done ? "checked" : ""} />
+              <span class="item-text">${escapeHtml(item.text)}</span>
+            </label>
+            <button class="del-btn" title="Maddeyi Sil">✕</button>
+          `;
+
+          row.querySelector("input").addEventListener("change", (e) => {
+            item.done = e.target.checked;
+            saveState();
+            render();
+          });
+
+          row.querySelector(".del-btn").addEventListener("click", () => {
+            cat.items = cat.items.filter(i => i.id !== item.id);
+            saveState();
+            render();
+            showToast("Madde silindi");
+          });
+
+          body.appendChild(row);
+        });
+
+        const addForm = document.createElement("form");
+        addForm.className = "add-item-form";
+        addForm.innerHTML = `
+          <input type="text" class="add-item-input" placeholder="Bu kategoriye yeni madde ekle..." required />
+          <button type="submit" class="btn-primary">Ekle</button>
+        `;
+        addForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = addForm.querySelector("input");
+          const val = input.value.trim();
+          if (!val) return;
+          cat.items.push({ id: "item-" + Date.now(), text: val, done: false });
+          cat.open = true;
+          saveState();
+          render();
+          showToast("Yeni madde eklendi");
+        });
+
+        body.appendChild(addForm);
+        card.appendChild(header);
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // Filters
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Search
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    // Add Category
+    document.getElementById("newCatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const icon = document.getElementById("newCatIcon").value.trim() || "📌";
+      const titleInput = document.getElementById("newCatTitle");
+      const title = titleInput.value.trim();
+      if (!title) return;
+      state.push({
+        id: "cat-" + Date.now(),
+        icon,
+        title,
+        critical: false,
+        open: true,
+        items: []
+      });
+      titleInput.value = "";
+      saveState();
+      render();
+      showToast("Yeni kategori oluşturuldu");
+    });
+
+    // Reset checks
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Yeni yolculuk için tüm işaretler temizlensin mi? (Eklediğiniz özel maddeler silinmez)")) return;
+      state.forEach(cat => cat.items.forEach(i => (i.done = false)));
+      saveState();
+      render();
+      showToast("Liste yeni yolculuk için sıfırlandı");
+    });
+
+    // Theme toggle
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", dark);
+      themeBtn.innerHTML = dark
+        ? '☀️ <span class="btn-text">Gündüz</span>'
+        : '🌙 <span class="btn-text">Gece</span>';
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+    themeBtn.addEventListener("click", () => {
+      const next = !document.body.classList.contains("dark");
+      localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+      applyTheme(next);
+    });
+
+    // Backup modal
+    const backupModal = document.getElementById("backupModal");
+    const backupData = document.getElementById("backupData");
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      backupData.value = JSON.stringify(state);
+      backupModal.classList.add("show");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      backupModal.classList.remove("show");
+    });
+    document.getElementById("copyBackupBtn").addEventListener("click", () => {
+      backupData.select();
+      navigator.clipboard?.writeText(backupData.value);
+      showToast("Yedek kodu panoya kopyalandı");
+    });
+    document.getElementById("restoreBackupBtn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(backupData.value);
+        if (!Array.isArray(parsed)) throw new Error();
+        state = parsed;
+        saveState();
+        render();
+        backupModal.classList.remove("show");
+        showToast("Yedek başarıyla yüklendi");
+      } catch (e) {
+        alert("Geçersiz yedek kodu!");
+      }
+    });
+    document.getElementById("restoreDefaultBtn").addEventListener("click", () => {
+      if (!confirm("Tüm özel değişiklikler silinip başlangıç listesine dönülsün mü?")) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      render();
+      backupModal.classList.remove("show");
+      showToast("Varsayılan listeye dönüldü");
+    });
+
+    // Service worker registration for offline PWA support
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
