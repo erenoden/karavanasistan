@@ -10,3 +10,4 @@ Karavan yolculukları öncesinde ve kamp alanında hiçbir detayı unutmamak iç
 - `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` — iPhone ve Android ana ekranları için tam uyumlu yüksek çözünürlüklü PNG uygulama simgeleri.
 - `LICENSE` — MIT Açık Kaynak Lisansı.
 
+Bu proje kişisel kullanım için geliştirilmiştir.
